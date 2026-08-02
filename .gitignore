@@ -1,0 +1,35 @@
+# Dependencies
+**/node_modules/
+**/.pnpm-store/
+
+# Secrets and local environment settings
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build, test, cache, and temporary output
+**/dist/
+**/build/
+**/coverage/
+**/.cache/
+**/tmp/
+**/temp/
+**/uploads/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local deployment-tool state
+**/.vercel/
+**/.netlify/
+**/.wrangler/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+

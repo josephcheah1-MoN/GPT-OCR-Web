@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "手写投注单转录",
+  "short_name": "手写单转录",
+  "description": "把 A02、N90、H591、P141 手写投注单照片转录成可编辑文字。",
+  "lang": "zh-Hans",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f5f1",
+  "theme_color": "#176b47",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

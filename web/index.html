@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#176b47">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="把 A02、N90、H591、P141 手写投注单照片转录成可编辑文字。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="手写单转录">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https: http:; style-src 'self'; script-src 'self'; manifest-src 'self'; worker-src 'self'">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>手写单转录</title>
+  </head>
+  <body>
+    <div id="offlineBanner" class="offline-banner" role="status" hidden>
+      当前离线。已打开的页面仍可使用，但需要联网才能转录。
+    </div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="手写单转录首页">
+          <span class="brand-mark" aria-hidden="true">单</span>
+          <span>
+            <strong>手写单转录</strong>
+            <small>投注单识别助手</small>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span id="networkBadge" class="network-badge" aria-live="polite">
+            <span class="network-dot" aria-hidden="true"></span>
+            <span id="networkText">在线</span>
+          </span>
+          <button id="installButton" class="install-button" type="button" hidden>安装</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="pageTitle">
+          <p class="eyebrow">A02 · N90 · H591 · P141</p>
+          <h1 id="pageTitle">拍下号码，快速转成文字</h1>
+          <p>先选择单式，再拍照或从相册导入。识别结果可直接修改、复制和分享。</p>
+        </section>
+
+        <details id="settingsPanel" class="settings-card">
+          <summary>
+            <span>
+              <span class="summary-title">连接设置</span>
+              <span id="connectionSummary" class="summary-note">尚未设置后端</span>
+            </span>
+            <span class="summary-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="settings-body">
+            <label class="field-label" for="backendUrl">后端网址</label>
+            <input
+              id="backendUrl"
+              class="text-field"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              placeholder="https://api.example.com"
+              spellcheck="false"
+            >
+            <p class="field-help">网址会保存在这台设备。GitHub Pages 必须连接 HTTPS 后端；同一 Wi-Fi 本地测试可使用电脑的 HTTP 地址。这里不要填写 OpenAI API key。</p>
+
+            <label class="field-label" for="appToken">APP_TOKEN（可选）</label>
+            <div class="token-row">
+              <input
+                id="appToken"
+                class="text-field"
+                type="password"
+                autocomplete="off"
+                placeholder="仅在后端启用鉴权时填写"
+                spellcheck="false"
+              >
+              <button id="clearTokenButton" class="field-button" type="button">清除</button>
+            </div>
+            <p class="field-help">令牌只保存在当前浏览器分页，关闭分页后自动清除。</p>
+
+            <div class="settings-actions">
+              <button id="saveSettingsButton" class="button button-secondary" type="button">保存设置</button>
+              <button id="healthButton" class="button button-outline" type="button">检查连接</button>
+            </div>
+            <div id="healthResult" class="health-result" role="status" aria-live="polite" hidden></div>
+          </div>
+        </details>
+
+        <section class="workflow-section" aria-labelledby="typeHeading">
+          <div class="section-heading">
+            <span class="step-number" aria-hidden="true">1</span>
+            <div>
+              <h2 id="typeHeading">选择单式</h2>
+              <p>请选择照片所对应的输出规则</p>
+            </div>
+          </div>
+
+          <div id="typeGrid" class="type-grid" role="radiogroup" aria-label="单式">
+            <button class="type-card is-selected" type="button" data-slip-type="A02" role="radio" aria-checked="true">
+              <span class="type-code">A02</span>
+              <span class="type-name">A 型格式</span>
+              <span class="type-note">号码与注额分组</span>
+            </button>
+            <button class="type-card" type="button" data-slip-type="N90" role="radio" aria-checked="false">
+              <span class="type-code">N90</span>
+              <span class="type-name">B 型格式</span>
+              <span class="type-note">多栏号码表</span>
+            </button>
+            <button class="type-card" type="button" data-slip-type="H591" role="radio" aria-checked="false">
+              <span class="type-code">H591</span>
+              <span class="type-name">C 型格式</span>
+              <span class="type-note">表格分栏单</span>
+            </button>
+            <button class="type-card" type="button" data-slip-type="P141" role="radio" aria-checked="false">
+              <span class="type-code">P141</span>
+              <span class="type-name">D 型格式</span>
+              <span class="type-note">纵向四栏单</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="workflow-section" aria-labelledby="photoHeading">
+          <div class="section-heading">
+            <span class="step-number" aria-hidden="true">2</span>
+            <div>
+              <h2 id="photoHeading">添加投注单照片</h2>
+              <p>请让整张单据清楚入镜</p>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <div id="emptyPreview" class="empty-preview">
+              <span class="paper-icon" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <strong>避免反光、阴影和裁掉号码栏</strong>
+              <span>系统会自动校正方向，并缩放过大的照片</span>
+            </div>
+
+            <figure id="imageFigure" class="image-figure" hidden>
+              <img id="imagePreview" alt="待转录投注单预览">
+              <figcaption>
+                <span class="ready-pill"><i aria-hidden="true"></i>图片已就绪</span>
+                <span id="imageMeta"></span>
+              </figcaption>
+            </figure>
+
+            <input id="cameraInput" class="visually-hidden" type="file" accept="image/*" capture="environment">
+            <input id="libraryInput" class="visually-hidden" type="file" accept="image/*">
+            <div class="photo-actions">
+              <button id="cameraButton" class="button button-outline" type="button">
+                <span aria-hidden="true">◎</span> 拍照
+              </button>
+              <button id="libraryButton" class="button button-outline" type="button">
+                <span aria-hidden="true">▧</span> 从相册选择
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="errorPanel" class="message-panel message-error" role="alert" hidden>
+          <span class="message-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>暂时无法完成</strong>
+            <p id="errorText"></p>
+          </div>
+        </div>
+
+        <button id="transcribeButton" class="button button-primary transcribe-button" type="button" disabled>
+          <span id="transcribeButtonText">开始转录 A02</span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div id="progressPanel" class="progress-panel" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong id="progressTitle">正在处理图片</strong>
+            <p id="progressText">请稍候，不要关闭这个页面。</p>
+          </div>
+        </div>
+
+        <section id="resultSection" class="workflow-section result-section" aria-labelledby="resultHeading" hidden>
+          <div class="section-heading">
+            <span class="step-number" aria-hidden="true">3</span>
+            <div>
+              <h2 id="resultHeading">核对并使用结果</h2>
+              <p>提交前请逐项对照原图</p>
+            </div>
+          </div>
+
+          <div id="validationBanner" class="validation-banner" role="status">
+            <span id="validationIcon" class="validation-icon" aria-hidden="true">?</span>
+            <div>
+              <strong id="validationTitle">校验状态未知</strong>
+              <p id="validationSummary">请人工核对转录内容</p>
+            </div>
+          </div>
+
+          <div id="warningsPanel" class="review-panel" hidden>
+            <h3>校验提醒</h3>
+            <ul id="warningsList"></ul>
+          </div>
+
+          <div id="uncertaintiesPanel" class="review-panel uncertainty-panel" hidden>
+            <h3>图片中不确定的位置</h3>
+            <ul id="uncertaintiesList"></ul>
+          </div>
+
+          <div class="editor-card">
+            <div class="editor-heading">
+              <span>
+                <strong>转录文字</strong>
+                <small>可直接点选修改</small>
+              </span>
+              <span id="resultTypePill" class="format-pill">A02</span>
+            </div>
+            <textarea id="resultText" rows="12" aria-label="可编辑的转录结果" spellcheck="false"></textarea>
+          </div>
+
+          <div class="result-actions">
+            <button id="copyButton" class="button button-primary" type="button">复制文字</button>
+            <button id="shareButton" class="button button-outline" type="button">系统分享</button>
+          </div>
+        </section>
+
+        <p class="safety-note">结果由 AI 辅助辨认，不保证号码或注额绝对正确。请务必人工复核。</p>
+      </main>
+    </div>
+
+    <dialog id="iosInstallDialog" class="install-dialog">
+      <div class="dialog-mark" aria-hidden="true">＋</div>
+      <h2>添加到 iPhone 主屏幕</h2>
+      <ol>
+        <li>点击 Safari 底部的“分享”按钮。</li>
+        <li>向下滑动并选择“添加到主屏幕”。</li>
+        <li>点击右上角“添加”。</li>
+      </ol>
+      <button id="closeInstallDialog" class="button button-primary" type="button">知道了</button>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
